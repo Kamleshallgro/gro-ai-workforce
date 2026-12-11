@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertOctagon, Bot, Building2, Clock, PlugZap, Search, Users, Wallet, UserCircle } from "lucide-react";
@@ -202,20 +203,20 @@ export default async function SettingsPage() {
                         <Badge variant="gold" className="self-start md:self-auto">{isRole(u.role) ? ROLE_LABELS[u.role] : u.role}</Badge>
                       ) : (
                         <div className="flex flex-wrap items-center gap-2">
-                          <form action={changeUserRole} className="flex items-center gap-2">
+                          <ActionForm action={changeUserRole} className="flex items-center gap-2">
                             <input type="hidden" name="user_id" value={u.id} />
                             <RoleSelect defaultValue={u.role} />
                             <Button type="submit" size="sm" variant="outline">
                               Set role
                             </Button>
-                          </form>
-                          <form action={setUserActive}>
+                          </ActionForm>
+                          <ActionForm action={setUserActive}>
                             <input type="hidden" name="user_id" value={u.id} />
                             <input type="hidden" name="active" value={u.is_active ? "false" : "true"} />
                             <Button type="submit" size="sm" variant={u.is_active ? "ghost" : "success"}>
                               {u.is_active ? "Deactivate" : "Activate"}
                             </Button>
-                          </form>
+                          </ActionForm>
                         </div>
                       )}
                     </li>

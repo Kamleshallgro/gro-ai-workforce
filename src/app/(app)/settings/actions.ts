@@ -1,5 +1,8 @@
 "use server";
-import { revalidatePath } from "next/cache";
+// Mutations do not call revalidatePath: every page is dynamic and uncached, and the
+// client reloads the page after success (see reloadWithMessage in components/form.tsx).
+// A revalidating action response intermittently never settled on the client in
+// production builds (Module 07A audit), leaving forms stuck in "Saving…".
 import { AuthorizationError, authorizeAction } from "@/lib/auth";
 import { logActivity } from "@/lib/data/activity";
 import { createClient } from "@/lib/supabase/server";
@@ -33,8 +36,6 @@ async function saveSetting(key: string, value: unknown, userId: string): Promise
   if (error) return { ok: false, message: `Could not save: ${error.message}` };
   if (!data?.length) return { ok: false, message: "You do not have permission to change this setting." };
   await logActivity(supabase, userId, "settings.updated", { type: "system_setting", id: key });
-  revalidatePath("/settings");
-  revalidatePath("/dashboard");
   return null;
 }
 
@@ -47,7 +48,6 @@ export async function updateUserProfile(_prev: ActionResult, formData: FormData)
     const { error } = await supabase.from("profiles").update({ full_name: parsed.data.full_name }).eq("id", profile.id);
     if (error) return { ok: false, message: `Could not save: ${error.message}` };
     await logActivity(supabase, profile.id, "profile.updated", { type: "profile", id: profile.id });
-    revalidatePath("/", "layout");
     return { ok: true, message: "Profile updated." };
   });
 }
@@ -112,8 +112,6 @@ export async function saveBudget(_prev: ActionResult, formData: FormData): Promi
       : await supabase.from("operational_budgets").insert(payload);
     if (error) return { ok: false, message: `Could not save budget: ${error.message}` };
     await logActivity(supabase, profile.id, "budget.saved", { type: "operational_budget" }, { period: parsed.data.period });
-    revalidatePath("/settings");
-    revalidatePath("/dashboard");
     return { ok: true, message: `Global ${parsed.data.period} budget saved.` };
   });
 }
@@ -126,7 +124,6 @@ export async function changeUserRole(formData: FormData): Promise<void> {
   const { error } = await supabase.from("profiles").update({ role: parsed.role }).eq("id", parsed.user_id);
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, "user.role_changed", { type: "profile", id: parsed.user_id }, { role: parsed.role });
-  revalidatePath("/settings");
 }
 
 export async function setUserActive(formData: FormData): Promise<void> {
@@ -138,5 +135,4 @@ export async function setUserActive(formData: FormData): Promise<void> {
   const { error } = await supabase.from("profiles").update({ is_active: active }).eq("id", userId);
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, active ? "user.activated" : "user.deactivated", { type: "profile", id: userId });
-  revalidatePath("/settings");
 }

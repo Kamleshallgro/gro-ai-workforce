@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { UserX } from "lucide-react";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function AccessPendingPage() {
   const state = await getAuthState();
   if (state.status === "unauthenticated") redirect("/login");
-  if (state.status === "authorized") redirect("/dashboard");
+  if (state.status === "authorized" || state.status === "unavailable") redirect("/dashboard");
   const inactive = state.status === "inactive";
   return (
     <div className="flex min-h-dvh items-center justify-center px-4 py-10">
@@ -26,9 +27,9 @@ export default async function AccessPendingPage() {
               ? "Your account has been deactivated. Contact a Super Admin."
               : "Your sign-in succeeded but no active platform profile exists. Ask a Super Admin to provision your access."}
           </p>
-          <form action={signOut} className="mt-6">
+          <ActionForm action={signOut} className="mt-6">
             <Button type="submit" variant="secondary" className="w-full">Sign out</Button>
-          </form>
+          </ActionForm>
         </div>
       </div>
     </div>

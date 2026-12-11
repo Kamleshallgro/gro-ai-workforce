@@ -16,6 +16,7 @@ export type Profile = {
 export type AuthState =
   | { status: "unauthenticated" }
   | { status: "no_profile"; email: string | null }
+  | { status: "unavailable"; message: string }
   | { status: "inactive"; profile: Profile }
   | { status: "authorized"; profile: Profile };
 
@@ -34,7 +35,10 @@ export const getAuthState = cache(async (): Promise<AuthState> => {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profileError || !data || !isRole(data.role)) {
+  // A failed lookup is not the same as a missing profile: never tell a user they
+  // lack access because the database was unreachable.
+  if (profileError) return { status: "unavailable", message: profileError.message };
+  if (!data || !isRole(data.role)) {
     return { status: "no_profile", email: user.email ?? null };
   }
   const profile: Profile = { ...data, role: data.role };
@@ -46,6 +50,7 @@ export const getAuthState = cache(async (): Promise<AuthState> => {
 export async function requireProfile(required: Role = "viewer"): Promise<Profile> {
   const state = await getAuthState();
   if (state.status === "unauthenticated") redirect("/login");
+  if (state.status === "unavailable") throw new Error("Could not verify your access because the database is unavailable. Please try again.");
   if (state.status !== "authorized") redirect("/access-pending");
   if (!hasRole(state.profile.role, required)) redirect("/dashboard?denied=1");
   return state.profile;
@@ -56,6 +61,7 @@ export class AuthorizationError extends Error {}
 /** For server actions: throw instead of redirecting. RLS enforces this again in the DB. */
 export async function authorizeAction(required: Role): Promise<Profile> {
   const state = await getAuthState();
+  if (state.status === "unavailable") throw new AuthorizationError("Could not verify your access. Please try again.");
   if (state.status !== "authorized") throw new AuthorizationError("You are not signed in.");
   if (!hasRole(state.profile.role, required)) {
     throw new AuthorizationError("You do not have permission to perform this action.");

@@ -5,7 +5,8 @@
 - `middleware.ts` refreshes the session on each request and validates it with `auth.getUser()` (a server round-trip, not the unverified `getSession()`).
 - No public sign-up. Users are invited from the Supabase dashboard and start as **Viewer**.
 - Sign-in errors are generic ("Invalid email or password.") so they don't reveal which accounts exist.
-- Post-login redirects accept only same-origin relative paths (open-redirect protection).
+- Post-login redirects accept only same-origin relative paths; `//` and backslash forms are rejected (open-redirect protection).
+- If the profile lookup fails (database outage), the app shows a "service unavailable" error. It never treats this as "no access" or grants access.
 - Sign-out revokes the session server-side and clears cookies.
 - Missing or placeholder env values produce an explicit **Setup required** state. There is no fallback or bypass.
 
@@ -15,13 +16,16 @@
 3. **Server actions:** `authorizeAction(role)` before any write.
 4. **Database RLS:** every table has RLS enabled, policies check the active profile's role, and anon has no grants.
 
-Escalation guards in the database: users cannot change their own role or active state, super admins cannot demote or deactivate themselves, and clients cannot alter agent identity or set `runtime_implemented`.
+Escalation guards in the database: users cannot change their own role or active state, super admins cannot demote or deactivate themselves, and clients cannot alter agent identity or set `runtime_implemented`. Clients also cannot rename `system_settings` keys or set `emergency_pause.enforced_by_runtime` (migration 0006). Trigger functions pin `search_path`.
 
 ## Secrets
 - `.env.example` contains placeholders only. `.env*` files are git-ignored.
 - The browser receives only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Both are safe to expose because RLS protects the data.
 - The **service-role key is not used** by the web app. If future workers need it, it must stay in server-only environment variables (never `NEXT_PUBLIC_`).
 - `integration_settings.secret_ref` stores only the *name* of an env var or Vault secret, never a secret value (enforced by pattern `^[A-Z0-9_]+$`).
+
+## Dependencies
+`npm audit` reports 0 vulnerabilities at the final audit; `postcss` is pinned via `overrides`.
 
 ## Input validation
 All form input is parsed with Zod on the server (`src/lib/validation.ts`). The database repeats key checks with CHECK constraints. Search terms are sanitised before they reach PostgREST filters.

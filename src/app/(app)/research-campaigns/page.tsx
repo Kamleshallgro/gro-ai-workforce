@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import type { Metadata } from "next";
 import { Target } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -75,20 +76,20 @@ export default async function ResearchCampaignsPage() {
                 </dl>
                 <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   {c.status === "draft" && isSuperAdmin(profile.role) ? (
-                    <form action={approveCampaign}>
+                    <ActionForm action={approveCampaign}>
                       <input type="hidden" name="campaign_id" value={c.id} />
                       <Button type="submit" size="sm" variant="success">
                         Approve
                       </Button>
-                    </form>
+                    </ActionForm>
                   ) : null}
                   {(c.status === "draft" || c.status === "approved") && canWrite(profile.role) ? (
-                    <form action={cancelCampaign}>
+                    <ActionForm action={cancelCampaign}>
                       <input type="hidden" name="campaign_id" value={c.id} />
                       <Button type="submit" size="sm" variant="outline">
                         Cancel
                       </Button>
-                    </form>
+                    </ActionForm>
                   ) : null}
                 </div>
               </Card>

@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/(auth)/login/actions";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
@@ -16,11 +17,11 @@ export function UserMenu({ name, email, role, collapsed = false }: { name: strin
           <p className="truncate text-[10px] uppercase tracking-wider text-gold/80">{ROLE_LABELS[role]}</p>
         </div>
       ) : null}
-      <form action={signOut}>
+      <ActionForm action={signOut}>
         <button type="submit" className="flex size-9 items-center justify-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-danger" aria-label="Sign out" title="Sign out">
           <LogOut className="size-4" aria-hidden />
         </button>
-      </form>
+      </ActionForm>
     </div>
   );
 }

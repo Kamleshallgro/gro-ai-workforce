@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { updateLeadStatus } from "@/app/(app)/lead-actions";
@@ -138,7 +139,7 @@ export function LeadTable({ basePath, rows, count, page, error, q, status, canEd
 
 function StatusForm({ id, status, compact = false }: { id: string; status: string; compact?: boolean }) {
   return (
-    <form action={updateLeadStatus} className={compact ? "flex items-center gap-1.5" : "mt-3 flex items-center gap-2"}>
+    <ActionForm action={updateLeadStatus} className={compact ? "flex items-center gap-1.5" : "mt-3 flex items-center gap-2"}>
       <input type="hidden" name="lead_id" value={id} />
       <Select name="status" defaultValue={status} className={compact ? "h-8 w-40 text-xs md:h-8" : "flex-1"} aria-label="Lead status">
         {LEAD_STATUSES.map((s) => (
@@ -150,6 +151,6 @@ function StatusForm({ id, status, compact = false }: { id: string; status: strin
       <Button type="submit" variant="outline" size="sm">
         Update
       </Button>
-    </form>
+    </ActionForm>
   );
 }

@@ -1,12 +1,14 @@
 "use server";
-import { revalidatePath } from "next/cache";
+// Mutations do not call revalidatePath: every page is dynamic and uncached, and the
+// client reloads the page after success (see reloadWithMessage in components/form.tsx).
+// A revalidating action response intermittently never settled on the client in
+// production builds (Module 07A audit), leaving forms stuck in "Saving…".
 import { AuthorizationError, authorizeAction } from "@/lib/auth";
 import { logActivity } from "@/lib/data/activity";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, formDataToObject, leadSchema, leadStatusSchema } from "@/lib/validation";
 import type { ActionResult } from "@/lib/action-result";
 
-const LEAD_PATHS = ["/doctors", "/clinics", "/distributors", "/lead-research", "/dashboard", "/reports"];
 
 export async function createLead(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
   try {
@@ -26,7 +28,6 @@ export async function createLead(_prev: ActionResult, formData: FormData): Promi
       return { ok: false, message: `Could not save lead: ${error.message}` };
     }
     await logActivity(supabase, profile.id, "lead.created", { type: "lead", id: data.id }, { lead_type: lead.lead_type });
-    LEAD_PATHS.forEach((p) => revalidatePath(p));
     return { ok: true, message: "Lead saved." };
   } catch (e) {
     if (e instanceof AuthorizationError) return { ok: false, message: e.message };
@@ -42,5 +43,4 @@ export async function updateLeadStatus(formData: FormData): Promise<void> {
   const { error } = await supabase.from("leads").update({ status: parsed.data.status }).eq("id", parsed.data.lead_id);
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, "lead.status_changed", { type: "lead", id: parsed.data.lead_id }, { status: parsed.data.status });
-  LEAD_PATHS.forEach((p) => revalidatePath(p));
 }

@@ -10,6 +10,7 @@ import { createRequire } from "node:module";
 // locally: `npm i -D playwright && npx playwright install chromium`.
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { CREDENTIALS, startMockSupabase } from "./mock-supabase.mjs";
+import { runAudit } from "./audit-phase.mjs";
 
 const ROOT = process.cwd();
 const SHOTS = join(ROOT, "e2e/screenshots");
@@ -194,6 +195,9 @@ async function main() {
 
     const relevant = consoleErrors.filter((e) => !/favicon/i.test(e));
     record("no browser console errors", relevant.length === 0, relevant.slice(0, 5).join(" | "));
+
+    // ---------- Phase 3: Module 07A final audit (interactions, states, screenshots) ----------
+    await runAudit({ browser, BASE, mock, record, visible, SHOTS });
   } finally {
     server.stop();
     mock.server.close();

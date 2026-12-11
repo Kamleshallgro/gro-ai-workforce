@@ -2,7 +2,7 @@
   "name": "gro-ai-workforce",
   "version": "0.1.0",
   "private": true,
-  "description": "GRO AYURVEDA AI Workforce and Business Automation Platform — Module 07A foundation",
+  "description": "GRO AYURVEDA AI Workforce and Business Automation Platform \u2014 Module 07A foundation",
   "engines": {
     "node": ">=20.18.0"
   },
@@ -55,5 +55,8 @@
     "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.35"
   }
 }

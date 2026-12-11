@@ -28,6 +28,8 @@ select pg_temp.as_user('00000000-0000-0000-0000-0000000000a3');
 \o
 do $$ begin
   assert (select count(*) from public.agents) = 12, 'viewer can read 12 agents';
+  assert (select count(*) from public.agents where operational_status = 'disabled' and not runtime_implemented and founder_approved_at is null) = 12, 'all 12 agents seeded disabled, no runtime, no approval';
+  assert (select string_agg(id, ',' order by id) from public.agents where phase_status = 'eligible') = 'GRO-01,GRO-02,GRO-03,GRO-12', 'exactly the four Phase 01 agents are eligible';
   assert (select count(*) from public.profiles) = 1, 'viewer sees only own profile';
   assert (select count(*) from public.integration_settings) = 0, 'viewer cannot read integrations';
   assert (select count(*) from public.operational_budgets) = 0, 'viewer cannot read budgets';
@@ -99,6 +101,10 @@ do $$ begin
   begin
     update public.profiles set role = 'viewer' where id = auth.uid();
     assert false, 'super admin cannot self-demote';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.system_settings set value = value || '{"enforced_by_runtime":true}' where key = 'emergency_pause';
+    assert false, 'client cannot claim emergency pause enforcement';
   exception when insufficient_privilege then null; end;
   begin
     update public.integration_settings set is_enabled = true where provider = 'whatsapp_business';

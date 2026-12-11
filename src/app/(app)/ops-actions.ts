@@ -1,5 +1,8 @@
 "use server";
-import { revalidatePath } from "next/cache";
+// Mutations do not call revalidatePath: every page is dynamic and uncached, and the
+// client reloads the page after success (see reloadWithMessage in components/form.tsx).
+// A revalidating action response intermittently never settled on the client in
+// production builds (Module 07A audit), leaving forms stuck in "Saving…".
 import { AuthorizationError, authorizeAction } from "@/lib/auth";
 import { logActivity } from "@/lib/data/activity";
 import { createClient } from "@/lib/supabase/server";
@@ -29,8 +32,6 @@ export async function createCampaign(_prev: ActionResult, formData: FormData): P
       .single();
     if (error) return { ok: false, message: `Could not save campaign: ${error.message}` };
     await logActivity(supabase, profile.id, "campaign.created", { type: "research_campaign", id: data.id });
-    revalidatePath("/research-campaigns");
-    revalidatePath("/dashboard");
     return { ok: true, message: "Draft campaign saved." };
   });
 }
@@ -47,7 +48,6 @@ export async function approveCampaign(formData: FormData): Promise<void> {
     .eq("status", "draft");
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, "campaign.approved", { type: "research_campaign", id });
-  revalidatePath("/research-campaigns");
 }
 
 export async function cancelCampaign(formData: FormData): Promise<void> {
@@ -57,7 +57,6 @@ export async function cancelCampaign(formData: FormData): Promise<void> {
   const { error } = await supabase.from("research_campaigns").update({ status: "cancelled" }).eq("id", id).in("status", ["draft", "approved"]);
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, "campaign.cancelled", { type: "research_campaign", id });
-  revalidatePath("/research-campaigns");
 }
 
 export async function createTask(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -74,7 +73,6 @@ export async function createTask(_prev: ActionResult, formData: FormData): Promi
       .single();
     if (error) return { ok: false, message: `Could not save task: ${error.message}` };
     await logActivity(supabase, profile.id, "task.created", { type: "task", id: data.id });
-    revalidatePath("/task-queue");
     return { ok: true, message: "Task added to the queue." };
   });
 }
@@ -90,7 +88,6 @@ export async function updateTaskStatus(formData: FormData): Promise<void> {
   const { error } = await supabase.from("tasks").update(patch).eq("id", parsed.task_id);
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, "task.status_changed", { type: "task", id: parsed.task_id }, { status: parsed.status });
-  revalidatePath("/task-queue");
 }
 
 export async function createKnowledge(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
@@ -106,7 +103,6 @@ export async function createKnowledge(_prev: ActionResult, formData: FormData): 
       .single();
     if (error) return { ok: false, message: `Could not save entry: ${error.message}` };
     await logActivity(supabase, profile.id, "knowledge.created", { type: "company_knowledge", id: data.id });
-    revalidatePath("/knowledge-base");
     return { ok: true, message: "Draft entry saved." };
   });
 }
@@ -121,5 +117,4 @@ export async function approveKnowledge(formData: FormData): Promise<void> {
     .eq("id", id);
   if (error) throw new Error(error.message);
   await logActivity(supabase, profile.id, "knowledge.approved", { type: "company_knowledge", id });
-  revalidatePath("/knowledge-base");
 }

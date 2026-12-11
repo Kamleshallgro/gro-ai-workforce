@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import type { Metadata } from "next";
 import { ClipboardList } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -61,7 +62,7 @@ export default async function TaskQueuePage() {
                   </p>
                 </div>
                 {editable ? (
-                  <form action={updateTaskStatus} className="flex shrink-0 items-center gap-2">
+                  <ActionForm action={updateTaskStatus} className="flex shrink-0 items-center gap-2">
                     <input type="hidden" name="task_id" value={t.id} />
                     <Select name="status" defaultValue={t.status} className="h-9 w-40 md:h-8" aria-label="Task status">
                       {TASK_STATUSES.map((s) => (
@@ -73,7 +74,7 @@ export default async function TaskQueuePage() {
                     <Button type="submit" size="sm" variant="outline">
                       Update
                     </Button>
-                  </form>
+                  </ActionForm>
                 ) : (
                   <StatusBadge value={t.status} />
                 )}

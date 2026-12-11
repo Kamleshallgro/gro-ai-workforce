@@ -1,3 +1,4 @@
+import { FlashMessage } from "@/components/form";
 import { AppShell } from "@/components/layout/app-shell";
 import { UserMenu } from "@/components/layout/user-menu";
 import { requireProfile } from "@/lib/auth";
@@ -12,6 +13,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
       userMenu={<UserMenu name={profile.full_name} email={profile.email} role={profile.role} />}
       collapsedUserMenu={<UserMenu name={profile.full_name} email={profile.email} role={profile.role} collapsed />}
     >
+      <FlashMessage />
       {children}
     </AppShell>
   );

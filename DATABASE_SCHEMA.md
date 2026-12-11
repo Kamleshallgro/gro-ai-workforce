@@ -9,6 +9,7 @@ Migrations live in `supabase/migrations/` and are applied in filename order:
 | `…0003_leads_research.sql` | `research_campaigns`, `lead_sources`, `leads`, `lead_verifications`, `lead_qualifications` |
 | `…0004_operations.sql` | `tasks`, `activity_logs`, `company_knowledge`, `integration_settings`, `system_settings`, `operational_budgets` + defaults |
 | `…0005_row_level_security.sql` | RLS enablement, anon revocation, all policies |
+| `…0006_security_hardening.sql` | pins `set_updated_at()` search_path; `system_settings` guard (no key renames, clients cannot set `emergency_pause.enforced_by_runtime`) |
 
 ## Tables
 | Table | Purpose | Notable constraints |

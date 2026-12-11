@@ -1,3 +1,4 @@
+import { ActionForm } from "@/components/form";
 import type { Metadata } from "next";
 import { Library } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -65,12 +66,12 @@ export default async function KnowledgeBasePage() {
                   {k.source_reference ? ` · Source: ${k.source_reference}` : ""}
                 </p>
                 {k.status === "draft" && isSuperAdmin(profile.role) ? (
-                  <form action={approveKnowledge} className="mt-auto pt-3">
+                  <ActionForm action={approveKnowledge} className="mt-auto pt-3">
                     <input type="hidden" name="knowledge_id" value={k.id} />
                     <Button type="submit" size="sm" variant="success">
                       Approve
                     </Button>
-                  </form>
+                  </ActionForm>
                 ) : null}
               </Card>
             </li>
