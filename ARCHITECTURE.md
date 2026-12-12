@@ -9,7 +9,7 @@ Next.js 15 App Router (Node runtime)
    ├─ (auth)/login ─ server action signIn / signOut
    ├─ (app)/layout ─ requireProfile(): server-side role check, AppShell
    ├─ (app)/<module>/page.tsx ─ server components that query Supabase with the user JWT
-   └─ server actions ─ authorizeAction(role) → Zod validation → insert/update → logActivity → client reloads page on success
+   └─ server actions ─ authorizeAction(role) → Zod validation → insert/update → logActivity → client router.refresh() on success (no Suspense/loading.tsx above (app) pages; see PROJECT_STATUS.md)
    │  anon key + user JWT (never the service role)
 Supabase
    ├─ Auth (email/password; invites from the dashboard)

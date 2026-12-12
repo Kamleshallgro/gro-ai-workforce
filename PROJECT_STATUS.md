@@ -33,7 +33,7 @@ _Last updated: 2026-12-11 · Branch: `claude/clever-bohr-x8u6oz` · Not merged t
 - Advanced analytics and exports.
 - Password reset UI (use the Supabase dashboard / recovery email for now).
 
-## Verification performed (2026-12-11, final audit)
+## Verification performed (2026-12-12, PR #1 follow-up)
 | Check | Result |
 | --- | --- |
 | `npm install` | OK |
@@ -43,12 +43,13 @@ _Last updated: 2026-12-11 · Branch: `claude/clever-bohr-x8u6oz` · Not merged t
 | `npm run build` | Pass (Next.js 15.5.29) |
 | `npm audit` | 0 vulnerabilities (postcss pinned to ≥ 8.5.35 via `overrides`) |
 | `npm run db:validate` | All 6 migrations apply on PostgreSQL 16 with a stubbed `auth` schema, and the RLS/constraint behaviour tests pass |
-| `npm run test:e2e` | 311/311 browser checks pass at 360/390/768/1440 px, including the final-audit phase (`e2e/audit-phase.mjs`): every form saves and persists, validation keeps input, duplicate rejection, approvals, role change, viewer restrictions, loading/empty/error states, 360 px overflow |
+| GitHub Actions CI (`.github/workflows/ci.yml`) | typecheck, lint, unit tests, build, migrations/RLS; runs on every PR. E2E browser tests are local-only |
+| `npm run test:e2e` | 312/312 browser checks pass (two consecutive runs) at 360/390/768/1440 px, including the final-audit phase (`e2e/audit-phase.mjs`): every form saves and persists, validation keeps input, duplicate rejection, approvals, role change, viewer restrictions, loading/empty/error states, 360 px overflow |
 
 **Limits of this verification:** no real Supabase project was available. The database was validated on plain PostgreSQL 16 with a minimal stub of Supabase's `auth` schema. Browser tests ran against a test-only HTTP mock of the Supabase Auth/REST API (`e2e/mock-supabase.mjs`), which checks UI, routing and the auth flow but not real Supabase behaviour. The first run against a real project should be verified manually (see `SETUP_GUIDE.md`).
 
 ## Known limitations
-- **Full page reload after every successful save.** In production builds (Next.js 15.5.29 and also 16.5.1), re-rendering the current route after a server action (`revalidatePath` or `router.refresh()`) sometimes never committed, which left forms stuck on "Saving…". This was reproduced 0/5 on Settings. The cause sits inside Next.js/React RSC handling and was not resolved. Mitigation: after a successful mutation, the form reloads the page and shows the success message as a flash banner (`src/components/form.tsx`). This is now 5/5 in the production build. Validation errors still render in place without reloading, and input is kept.
+- **No route-level loading skeleton in the app area.** Root cause of the earlier "stuck on Saving…" bug: in production builds, any Suspense boundary above the page segment of the `(app)` group (the group `loading.tsx`, per-route `loading.tsx` files, or a `<Suspense>` around `{children}` in the layout) made the refresh after a server action never commit. React stayed suspended with no ping, even though the server response had arrived in full. This was reproduced on Next.js 15.5.29 and 16.5.1, and confirmed by bisection (settings save 0/5 with the boundary, 5/5 without). The fix removes the boundary. Saves now refresh in place with `router.refresh()`, with no full page reload. Nav links show a pending spinner (`useLinkStatus`) during slow navigations. Do not add a `loading.tsx` or Suspense above pages in `(app)` without re-running `npm run test:e2e`, which includes a regression check.
 - The Supabase client is untyped. Generate `Database` types with the Supabase CLI once a project exists.
 - Dashboard counts use separate `count` queries (fine at foundation scale; consider a SQL view/RPC later).
 - Fonts (Inter) are fetched from Google Fonts at build time.

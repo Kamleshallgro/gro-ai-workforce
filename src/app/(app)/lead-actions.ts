@@ -1,8 +1,8 @@
 "use server";
 // Mutations do not call revalidatePath: every page is dynamic and uncached, and the
-// client reloads the page after success (see reloadWithMessage in components/form.tsx).
-// A revalidating action response intermittently never settled on the client in
-// production builds (Module 07A audit), leaving forms stuck in "Saving…".
+// client refreshes the current route after success (see useActionForm / ActionForm).
+// (The earlier "stuck on Saving…" hang was caused by a loading.tsx Suspense boundary
+// above the page segment, now removed; see src/app/(app)/layout.tsx.)
 import { AuthorizationError, authorizeAction } from "@/lib/auth";
 import { logActivity } from "@/lib/data/activity";
 import { createClient } from "@/lib/supabase/server";

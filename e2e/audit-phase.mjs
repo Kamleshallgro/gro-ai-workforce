@@ -78,12 +78,12 @@ export async function runAudit({ browser, BASE, mock, record, visible, SHOTS }) 
   await page.fill("#city", "Nagpur");
   await page.check("input[name=confirm_business_only]");
   const leadPosts = writesTo("leads", "POST");
+  await page.evaluate(() => { window.__auditMarker = 1; });
   await page.getByRole("button", { name: "Save lead" }).click();
   record("audit: lead saved", await visible(page.getByText("Lead saved.")));
   record("audit: lead insert reached database", writesTo("leads", "POST") === leadPosts + 1);
   record("audit: new lead appears in list", await visible(page.locator("main").getByText("Dr. Audit Test")));
-  // Success triggers a full page reload (see reloadWithMessage in form.tsx), so reopen the form.
-  await page.getByRole("button", { name: "Add lead manually" }).click();
+  record("audit: save refreshed in place (no full page reload)", await page.evaluate(() => window.__auditMarker === 1));
   record("audit: form reset after success", (await page.inputValue("#contact_name")) === "");
   await page.fill("#contact_name", "Duplicate");
   await page.fill("#business_email", "audit-doctor@e2e.test");
@@ -236,7 +236,7 @@ export async function runAudit({ browser, BASE, mock, record, visible, SHOTS }) 
     await go(p, "/dashboard");
     mock.control.delayMs = 3000;
     await p.getByRole("link", { name: "Reports and Analytics" }).click();
-    record("audit: loading skeleton shown during slow responses", await visible(p.locator("[aria-busy=true]"), 2500));
+    record("audit: pending indicator shown on nav link during slow navigation", await visible(p.getByRole("status", { name: "Loading page" }), 2500));
     await shot(p, "13-loading-state-desktop");
     await p.waitForURL(`${BASE}/reports`, { timeout: 15000 });
     mock.control.delayMs = 0;

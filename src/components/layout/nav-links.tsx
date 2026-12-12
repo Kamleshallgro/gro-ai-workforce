@@ -1,10 +1,27 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { NAV_GROUP_LABELS, NAV_ITEMS, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const GROUPS = Object.keys(NAV_GROUP_LABELS) as NavItem["group"][];
+
+/**
+ * Shows a spinner on a nav link while its navigation is pending. This replaces a
+ * route-level loading.tsx, which cannot be used in the (app) group (see the
+ * comment in src/app/(app)/layout.tsx).
+ */
+function LinkPendingIndicator() {
+  const { pending } = useLinkStatus();
+  // Always render the same element (toggled with `hidden`) so a pending state
+  // that differs between server render and hydration cannot cause a mismatch.
+  return (
+    <span role="status" aria-label={pending ? "Loading page" : undefined} hidden={!pending} className={cn("ml-auto", pending ? "inline-flex" : "hidden")}>
+      <Loader2 className="size-3.5 animate-spin text-gold" aria-hidden />
+    </span>
+  );
+}
 
 export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -37,6 +54,7 @@ export function NavLinks({ collapsed = false, onNavigate }: { collapsed?: boolea
                     {item.status === "planned" ? <span className="rounded border border-border-strong px-1 text-[9px] uppercase tracking-wide text-muted">Soon</span> : null}
                   </>
                 ) : null}
+                <LinkPendingIndicator />
               </Link>
             );
           })}
